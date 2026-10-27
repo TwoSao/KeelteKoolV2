@@ -8,6 +8,7 @@ namespace KeelteKoolV2.xUnitTesting;
 
 public class StudentsServicesTests : TestBase
 {
+    /// <summary>Kontrollib, et kehtivate andmetega õpilane salvestatakse ning salvestatud väärtused ja ajatemplid tagastatakse.</summary>
     [Fact]
     public async Task Should_AddNewStudent_WhenResultIsReturned()
     {
@@ -23,6 +24,7 @@ public class StudentsServicesTests : TestBase
         Assert.Equal(result.CreatedAt, result.ModifiedAt);
     }
 
+    /// <summary>Kontrollib, et tühjade kohustuslike väljadega õpilast ei salvestata.</summary>
     [Fact]
     public async Task ShouldNot_AddNewStudent_WhenRequiredFieldsAreEmpty()
     {
@@ -38,6 +40,7 @@ public class StudentsServicesTests : TestBase
         Assert.NotNull(dto.UserID);
     }
 
+    /// <summary>Kontrollib, et olemasoleva õpilase andmed leitakse tema tunnuse järgi.</summary>
     [Fact]
     public async Task Should_ReturnStudentDetails_WhenIdIsValid()
     {
@@ -52,6 +55,7 @@ public class StudentsServicesTests : TestBase
         Assert.Equal(created.CreatedAt, result.CreatedAt);
     }
 
+    /// <summary>Kontrollib, et õpilase muutmisel uuendatakse välju ja säilitatakse algne loomisaeg.</summary>
     [Fact]
     public async Task Should_UpdateStudent_WhenNewDataIsProvided()
     {
@@ -71,6 +75,7 @@ public class StudentsServicesTests : TestBase
         Assert.True(result.ModifiedAt >= created.ModifiedAt);
     }
 
+    /// <summary>Kontrollib, et õpilase kustutamisel tagastatakse kustutatud kirje ja seda ei leita enam andmebaasist.</summary>
     [Fact]
     public async Task Should_DeleteStudent_WhenValidIdIsGiven()
     {
@@ -86,6 +91,7 @@ public class StudentsServicesTests : TestBase
         Assert.Null(result);
     }
 
+    /// <summary>Kontrollib, et puuduva õpilase päring ja kustutamine tagastavad tühja tulemuse.</summary>
     [Fact]
     public async Task Should_ReturnNull_WhenStudentDoesNotExist()
     {
@@ -100,6 +106,7 @@ public class StudentsServicesTests : TestBase
         Assert.Empty(await Svc<KeelteKoolV2.Data.KeelteKoolV2Context>().Students.ToListAsync());
     }
 
+    /// <summary>Kontrollib, et tühjade kohustuslike väljadega muutmine lükatakse tagasi ja algsed andmed säilivad.</summary>
     [Fact]
     public async Task ShouldNot_UpdateStudent_WhenRequiredFieldsAreEmpty()
     {
@@ -117,6 +124,7 @@ public class StudentsServicesTests : TestBase
         Assert.Equal(created.ModifiedAt, unchanged.ModifiedAt);
     }
 
+    /// <summary>Kontrollib, et andmebaasis puuduva õpilase muutmise katse ei lisa uut kirjet.</summary>
     [Fact]
     public async Task ShouldNot_UpdateStudent_WhenStudentDoesNotExist()
     {
@@ -132,6 +140,7 @@ public class StudentsServicesTests : TestBase
         Assert.Equal("Tamm", dto.LastName);
     }
 
+    /// <summary>Kontrollib, et tühja või tundmatu tunnusega õpilase kustutamine ei muuda andmebaasi.</summary>
     [Fact]
     public async Task ShouldNot_DeleteStudent_WhenIdIsEmptyOrUnknown()
     {
@@ -146,6 +155,7 @@ public class StudentsServicesTests : TestBase
         Assert.NotEqual(Guid.Empty, unknownId);
     }
 
+    /// <summary>Kontrollib, et õpilaste loend sorteeritakse perekonna- ja seejärel eesnime järgi.</summary>
     [Fact]
     public async Task Should_ListStudents_OrderedByLastNameThenFirstName()
     {
