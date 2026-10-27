@@ -172,6 +172,21 @@ public class StudentsServicesTests : TestBase
         Assert.Equal(3, await Svc<KeelteKoolV2.Data.KeelteKoolV2Context>().Students.CountAsync());
     }
 
+    /// <summary>Kontrollib, et teenus eemaldab õpilase nime eest ja lõpust liigsed tühikud.</summary>
+    [Fact]
+    public async Task Should_TrimNames_WhenStudentIsCreated()
+    {
+        var dto = ValidStudent("  Mari  ", " Tamm ");
+        var result = await Svc<IStudentsServices>().Create(dto);
+
+        Assert.NotNull(result);
+        Assert.NotEqual(Guid.Empty, result.Id);
+        Assert.Equal("Mari", result.FirstName);
+        Assert.Equal("Tamm", result.LastName);
+        Assert.Equal(dto.UserID, result.UserID);
+        Assert.Single(await Svc<IStudentsServices>().GetAll());
+    }
+
     private async Task<Student> AddStudentToDatabase()
     {
         var created = await Svc<IStudentsServices>().Create(ValidStudent());
