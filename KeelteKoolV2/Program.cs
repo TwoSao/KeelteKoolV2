@@ -16,6 +16,10 @@ namespace KeelteKoolV2
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+            //swagger
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
+
             //services
             builder.Services.AddScoped<IEmailingServices, EmailingServices>();
             builder.Services.AddScoped<ILanguageCoursesServices, LanguageCoursesServices>();
@@ -53,6 +57,13 @@ namespace KeelteKoolV2
                 // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
+
+            app.UseSwagger();
+            app.UseSwaggerUI(options =>
+            {
+                options.SwaggerEndpoint("/swagger/v1/swagger.json", "v1");
+                options.RoutePrefix = "docs";
+            });
 
             app.UseHttpsRedirection();
             app.UseRouting();
