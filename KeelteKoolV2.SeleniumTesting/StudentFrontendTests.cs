@@ -52,6 +52,37 @@ namespace KeelteKoolV2.SeleniumTesting
             }
         }
 
+        /// <summary>
+        /// Test, mis avab eelnevalt loodud õpilase andmete vaate ning kontrollib, et kõik väljad
+        /// (id, eesnimi, perenimi) on täidetud ja vastavad loomisel sisestatule.
+        /// </summary>
+        [Fact]
+        [Order(2)]
+        public void Should_NavigateToDetailsOfAStudent_WithPreviouslyCreatedUniqueData()
+        {
+            /* ülesseade */
+            IWebDriver driver = TestSetup_NavigateToIndex();
+            try
+            {
+                /* tegevus */
+                ClickRowAction(driver, thisRunLastName, "IndexTableStudentDetails_BTN");
+
+                string detailsId = driver.FindElement(By.Id("DD_StudentGuid")).Text;
+                string detailsFirstName = driver.FindElement(By.Id("DD_StudentFirstName")).Text;
+                string detailsLastName = driver.FindElement(By.Id("DD_StudentLastName")).Text;
+
+                /* kontroll */
+                Assert.True(Guid.TryParse(detailsId, out Guid parsedId));
+                Assert.NotEqual(Guid.Empty, parsedId);
+                Assert.Equal(FirstNameCreate, detailsFirstName);
+                Assert.Equal(thisRunLastName, detailsLastName);
+            }
+            finally
+            {
+                driver.Quit();
+            }
+        }
+
         /* ---------- abimeetodid ---------- */
 
         /// <summary>Loob Chrome draiveri, mis aktsepteerib arenduse enda allkirjastatud HTTPS sertifikaati.</summary>
