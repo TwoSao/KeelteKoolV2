@@ -234,6 +234,44 @@ namespace KeelteKoolV2.SeleniumTesting
             }
         }
 
+        /// <summary>
+        /// Test, mis loob ajutise õpilase, avab muutmisvaate ning kontrollib, et vorm on täidetud olemasolevate andmetega.
+        /// Seejärel muudab eesnime, aga vajutab salvestamise asemel "Tagasi" - kontrollib, et muudatust ei salvestatud.
+        /// Lõpus kustutab ajutise õpilase.
+        /// </summary>
+        [Fact]
+        [Order(8)]
+        public void Should_PrefillUpdateForm_AndNotSaveChanges_WhenUserGoesBack()
+        {
+            /* ülesseade */
+            IWebDriver driver = TestSetup_NavigateToIndex();
+            string lastName = CreateStudentViaUi(driver, "Juhan");
+            try
+            {
+                /* tegevus */
+                ClickRowAction(driver, lastName, "IndexTableStudentUpdate_BTN");
+
+                string prefilledFirstName = driver.FindElement(By.Id("CU_Student_FirstName")).GetAttribute("value") ?? "";
+                string prefilledLastName = driver.FindElement(By.Id("CU_Student_LastName")).GetAttribute("value") ?? "";
+
+                SetField(driver, "CU_Student_FirstName", "Salvestamata");
+                driver.FindElement(By.Id("CU_Cancel_BTN")).Click();
+
+                /* kontroll */
+                Assert.Equal("Juhan", prefilledFirstName);
+                Assert.Equal(lastName, prefilledLastName);
+
+                IWebElement? row = FindRowByLastName(driver, lastName);
+                Assert.NotNull(row);
+                Assert.Equal("Juhan", row!.FindElement(By.Id("IndexTableStudentFirstName")).Text);
+            }
+            finally
+            {
+                CleanupStudent(driver, lastName);
+                driver.Quit();
+            }
+        }
+
         /* ---------- abimeetodid ---------- */
 
         /// <summary>Loob Chrome draiveri, mis aktsepteerib arenduse enda allkirjastatud HTTPS sertifikaati.</summary>
