@@ -204,6 +204,36 @@ namespace KeelteKoolV2.SeleniumTesting
             }
         }
 
+        /// <summary>
+        /// Test, mis loob ajutise õpilase, avab kustutamisvaate ja vajutab "Tühista".
+        /// Kontrollib, et kasutaja jõuab tagasi nimekirja ning õpilane on endiselt olemas.
+        /// Lõpus kustutab ajutise õpilase.
+        /// </summary>
+        [Fact]
+        [Order(7)]
+        public void Should_KeepStudent_WhenDeleteIsCancelled()
+        {
+            /* ülesseade */
+            IWebDriver driver = TestSetup_NavigateToIndex();
+            string lastName = CreateStudentViaUi(driver, "Peeter");
+            try
+            {
+                /* tegevus */
+                ClickRowAction(driver, lastName, "IndexTableStudentDelete_BTN");
+                Assert.Equal(lastName, driver.FindElement(By.Id("DD_StudentLastName")).Text); // oleme õige õpilase kustutusvaates
+                driver.FindElement(By.Id("DeleteCancel_BTN")).Click();
+
+                /* kontroll */
+                Assert.EndsWith("/Students", driver.Url.TrimEnd('/'));
+                Assert.NotNull(FindRowByLastName(driver, lastName));
+            }
+            finally
+            {
+                CleanupStudent(driver, lastName);
+                driver.Quit();
+            }
+        }
+
         /* ---------- abimeetodid ---------- */
 
         /// <summary>Loob Chrome draiveri, mis aktsepteerib arenduse enda allkirjastatud HTTPS sertifikaati.</summary>
