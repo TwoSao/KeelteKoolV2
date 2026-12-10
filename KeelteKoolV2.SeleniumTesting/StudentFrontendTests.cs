@@ -22,6 +22,36 @@ namespace KeelteKoolV2.SeleniumTesting
         /// <summary>Selle testijooksu unikaalne perenimi (Guid), mille järgi õpilast tabelist otsitakse.</summary>
         public static string thisRunLastName { get; set; } = "";
 
+        /// <summary>
+        /// Test, mis loob uue õpilase unikaalse perenimega ning kontrollib, et õpilane ilmub nimekirja
+        /// õigete andmetega (eesnimi, perenimi).
+        /// </summary>
+        [Fact]
+        [Order(1)]
+        public void Should_NavigateToIndex_AddStudentWithUniqueData_ReturnToIndex()
+        {
+            /* ülesseade */
+            IWebDriver driver = TestSetup_NavigateToIndex();
+            try
+            {
+                /* tegevus */
+                driver.FindElement(By.Id("IndexCreateNewStudent_BTN")).Click();
+                string uniqueLastName = DataEntry_Student(driver, FirstNameCreate);
+                thisRunLastName = uniqueLastName;
+                driver.FindElement(By.Id("CU_Create_BTN")).Click();
+
+                /* kontroll */
+                IWebElement? row = FindRowByLastName(driver, uniqueLastName);
+                Assert.NotNull(row);
+                Assert.Equal(FirstNameCreate, row!.FindElement(By.Id("IndexTableStudentFirstName")).Text);
+                Assert.Equal(uniqueLastName, row.FindElement(By.Id("IndexTableStudentLastName")).Text);
+            }
+            finally
+            {
+                driver.Quit();
+            }
+        }
+
         /* ---------- abimeetodid ---------- */
 
         /// <summary>Loob Chrome draiveri, mis aktsepteerib arenduse enda allkirjastatud HTTPS sertifikaati.</summary>
