@@ -171,6 +171,39 @@ namespace KeelteKoolV2.SeleniumTesting
             }
         }
 
+        /// <summary>
+        /// Test, mis proovib luua õpilast tühjade kohustuslike väljadega (eesnimi, perenimi).
+        /// Kontrollib, et vormil kuvatakse veateated, kasutaja jääb lisamisvaatesse
+        /// ja nimekirja ei lisandu ühtegi uut rida.
+        /// </summary>
+        [Fact]
+        [Order(6)]
+        public void Should_NotCreateStudent_WhenRequiredFieldsAreEmpty()
+        {
+            /* ülesseade */
+            IWebDriver driver = TestSetup_NavigateToIndex();
+            try
+            {
+                int rowsBefore = GetRows(driver).Count;
+                driver.FindElement(By.Id("IndexCreateNewStudent_BTN")).Click();
+
+                /* tegevus */
+                driver.FindElement(By.Id("CU_Create_BTN")).Click();
+
+                /* kontroll */
+                Assert.Contains("/Students/Create", driver.Url);
+                Assert.NotEmpty(driver.FindElement(By.CssSelector("[data-valmsg-for='FirstName']")).Text);
+                Assert.NotEmpty(driver.FindElement(By.CssSelector("[data-valmsg-for='LastName']")).Text);
+
+                driver.Url = BaseUrl + "Students";
+                Assert.Equal(rowsBefore, GetRows(driver).Count);
+            }
+            finally
+            {
+                driver.Quit();
+            }
+        }
+
         /* ---------- abimeetodid ---------- */
 
         /// <summary>Loob Chrome draiveri, mis aktsepteerib arenduse enda allkirjastatud HTTPS sertifikaati.</summary>
