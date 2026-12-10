@@ -5,10 +5,10 @@
 
 <h1>Õpilased</h1>
 <p>
-    <a asp-action="Create" asp-controller="Students" class="btn btn-dark">Lisa õpilane</a>
+    <a id="IndexCreateNewStudent_BTN" asp-action="Create" asp-controller="Students" class="btn btn-dark">Lisa õpilane</a>
 </p>
 
-<table class="table table-hover">
+<table id="IndexTable" class="table table-hover">
     <thead>
         <tr>
             <th scope="col">Nr</th>
@@ -23,12 +23,12 @@
         {
             <tr>
                 <td>@rowNumber</td>
-                <td>@student.FirstName</td>
-                <td>@student.LastName</td>
+                <td id="IndexTableStudentFirstName">@student.FirstName</td>
+                <td id="IndexTableStudentLastName">@student.LastName</td>
                 <td>
-                    <a asp-action="Details" asp-route-id="@student.Id" class="btn btn-secondary">Andmed</a>
-                    <a asp-action="Update" asp-route-id="@student.Id" class="btn btn-warning">Muuda</a>
-                    <a asp-action="Delete" asp-route-id="@student.Id" class="btn btn-danger">Kustuta</a>
+                    <a id="IndexTableStudentDetails_BTN" asp-action="Details" asp-route-id="@student.Id" class="btn btn-secondary">Andmed</a>
+                    <a id="IndexTableStudentUpdate_BTN" asp-action="Update" asp-route-id="@student.Id" class="btn btn-warning">Muuda</a>
+                    <a id="IndexTableStudentDelete_BTN" asp-action="Delete" asp-route-id="@student.Id" class="btn btn-danger">Kustuta</a>
                 </td>
             </tr>
             rowNumber++;

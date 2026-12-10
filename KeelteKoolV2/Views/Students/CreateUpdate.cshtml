@@ -8,18 +8,18 @@
     <input asp-for="UserID" type="hidden" />
 
     <div class="form-group">
-        <label asp-for="FirstName" class="control-label"></label>
-        <input asp-for="FirstName" class="form-control" />
+        <label asp-for="FirstName" for="CU_Student_FirstName" class="control-label"></label>
+        <input asp-for="FirstName" id="CU_Student_FirstName" class="form-control" />
         <span asp-validation-for="FirstName" class="text-danger"></span>
     </div>
     <div class="form-group">
-        <label asp-for="LastName" class="control-label"></label>
-        <input asp-for="LastName" class="form-control" />
+        <label asp-for="LastName" for="CU_Student_LastName" class="control-label"></label>
+        <input asp-for="LastName" id="CU_Student_LastName" class="form-control" />
         <span asp-validation-for="LastName" class="text-danger"></span>
     </div>
 
-    <button type="submit" class="btn btn-success">Salvesta</button>
-    <a asp-action="Index" class="btn btn-secondary">Tagasi</a>
+    <button type="submit" id="@(Model.Id.HasValue ? "CU_Update_BTN" : "CU_Create_BTN")" class="btn btn-success">Salvesta</button>
+    <a id="CU_Cancel_BTN" asp-action="Index" class="btn btn-secondary">Tagasi</a>
 </form>
 
 @section Scripts {

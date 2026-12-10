@@ -3,18 +3,20 @@
 <h1>@(ViewBag.ViewType == "delete" ? "Kustuta õpilane" : "Õpilase andmed")</h1>
 <hr />
 <dl class="row">
+    <dt class="col-sm-3">Id</dt>
+    <dd class="col-sm-9" id="DD_StudentGuid">@Model.Id</dd>
     <dt class="col-sm-3">Eesnimi</dt>
-    <dd class="col-sm-9">@Model.FirstName</dd>
+    <dd class="col-sm-9" id="DD_StudentFirstName">@Model.FirstName</dd>
     <dt class="col-sm-3">Perekonnanimi</dt>
-    <dd class="col-sm-9">@Model.LastName</dd>
+    <dd class="col-sm-9" id="DD_StudentLastName">@Model.LastName</dd>
 </dl>
 
 @if (ViewBag.ViewType == "delete")
 {
     <form asp-action="DeleteConfirmed" asp-controller="Students" method="post">
         <input type="hidden" name="id" value="@Model.Id" />
-        <button type="submit" class="btn btn-danger">Kustuta</button>
-        <a asp-action="Index" class="btn btn-secondary">Tühista</a>
+        <button type="submit" id="DeleteDelete_BTN" class="btn btn-danger">Kustuta</button>
+        <a id="DeleteCancel_BTN" asp-action="Index" class="btn btn-secondary">Tühista</a>
     </form>
 }
 else
