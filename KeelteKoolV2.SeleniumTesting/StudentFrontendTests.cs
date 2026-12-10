@@ -142,6 +142,35 @@ namespace KeelteKoolV2.SeleniumTesting
             }
         }
 
+        /// <summary>
+        /// Test, mis vajutab menüüs lingile "Õpilased" ning kontrollib, et avaneb õpilaste nimekiri:
+        /// aadress sisaldab "/Students", pealkiri on "Õpilased" ning tabel ja "Lisa õpilane" nupp on nähtaval.
+        /// </summary>
+        [Fact]
+        [Order(5)]
+        public void Should_OpenStudentsIndex_FromNavigationMenu()
+        {
+            /* ülesseade */
+            IWebDriver driver = CreateDriver();
+            try
+            {
+                driver.Url = BaseUrl;
+
+                /* tegevus */
+                driver.FindElement(By.Id("Nav_Students_LNK")).Click();
+
+                /* kontroll */
+                Assert.Contains("/Students", driver.Url);
+                Assert.Equal("Õpilased", driver.FindElement(By.TagName("h1")).Text);
+                Assert.True(driver.FindElement(By.Id("IndexTable")).Displayed);
+                Assert.True(driver.FindElement(By.Id("IndexCreateNewStudent_BTN")).Displayed);
+            }
+            finally
+            {
+                driver.Quit();
+            }
+        }
+
         /* ---------- abimeetodid ---------- */
 
         /// <summary>Loob Chrome draiveri, mis aktsepteerib arenduse enda allkirjastatud HTTPS sertifikaati.</summary>
