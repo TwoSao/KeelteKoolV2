@@ -83,6 +83,38 @@ namespace KeelteKoolV2.SeleniumTesting
             }
         }
 
+        /// <summary>
+        /// Test, mis muudab eelnevalt loodud õpilase eesnime (perenimi jääb samaks), salvestab muudatuse
+        /// ning kontrollib andmete vaates, et eesnimi on uus ja perenimi (unikaalne tunnus) on muutumatu.
+        /// </summary>
+        [Fact]
+        [Order(3)]
+        public void Should_UpdateDetailsOfUniqueStudent_WithNewData()
+        {
+            /* ülesseade */
+            IWebDriver driver = TestSetup_NavigateToIndex();
+            try
+            {
+                /* tegevus */
+                ClickRowAction(driver, thisRunLastName, "IndexTableStudentUpdate_BTN");
+
+                SetField(driver, "CU_Student_FirstName", FirstNameUpdate);
+                driver.FindElement(By.Id("CU_Update_BTN")).Click(); // salvestamine viib andmete vaatesse
+
+                string detailsFirstName = driver.FindElement(By.Id("DD_StudentFirstName")).Text;
+                string detailsLastName = driver.FindElement(By.Id("DD_StudentLastName")).Text;
+
+                /* kontroll */
+                Assert.Equal(FirstNameUpdate, detailsFirstName);
+                Assert.NotEqual(FirstNameCreate, detailsFirstName);
+                Assert.Equal(thisRunLastName, detailsLastName);
+            }
+            finally
+            {
+                driver.Quit();
+            }
+        }
+
         /* ---------- abimeetodid ---------- */
 
         /// <summary>Loob Chrome draiveri, mis aktsepteerib arenduse enda allkirjastatud HTTPS sertifikaati.</summary>
