@@ -1,0 +1,108 @@
+using OpenQA.Selenium;
+using OpenQA.Selenium.Chrome;
+using Xunit;
+
+namespace KeelteKoolV2.SeleniumTesting
+{
+    /// <summary>
+    /// Õpilaste (Students) kasutajaliidese Selenium testid: CRUD (order 1-4) ning neli lisatesti (order 5-8).
+    /// Rakendus peab testide käivitamise ajal töötama aadressil <see cref="BaseUrl"/>.
+    /// CRUD testid jagavad ühte unikaalset õpilast (<see cref="thisRunLastName"/>), seega käivituvad need kindlas järjekorras.
+    /// Lisatestid loovad ja kustutavad oma andmed ise ning ei sõltu CRUD testidest.
+    /// </summary>
+    [TestCaseOrderer("KeelteKoolV2.SeleniumTesting.PriorityOrderer", "KeelteKoolV2.SeleniumTesting")]
+    public class StudentFrontendTests
+    {
+        private const string BaseUrl = "https://localhost:7191/";
+
+        // algandmed (create) ja uued andmed (update)
+        private const string FirstNameCreate = "Mari";
+        private const string FirstNameUpdate = "Liisa";
+
+        /// <summary>Selle testijooksu unikaalne perenimi (Guid), mille järgi õpilast tabelist otsitakse.</summary>
+        public static string thisRunLastName { get; set; } = "";
+
+        /* ---------- abimeetodid ---------- */
+
+        /// <summary>Loob Chrome draiveri, mis aktsepteerib arenduse enda allkirjastatud HTTPS sertifikaati.</summary>
+        private static IWebDriver CreateDriver()
+        {
+            var options = new ChromeOptions { AcceptInsecureCertificates = true };
+            IWebDriver driver = new ChromeDriver(options);
+            driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(5);
+            return driver;
+        }
+
+        /// <summary>Ülesseade: loob draiveri, avab avalehe ja vajutab menüüs lingile "Õpilased".</summary>
+        private static IWebDriver TestSetup_NavigateToIndex()
+        {
+            IWebDriver driver = CreateDriver();
+            driver.Url = BaseUrl;
+            driver.FindElement(By.Id("Nav_Students_LNK")).Click();
+            return driver;
+        }
+
+        /// <summary>Tagastab nimekirja tabeli andmeread (päisrida välja arvatud).</summary>
+        private static List<IWebElement> GetRows(IWebDriver driver)
+        {
+            return driver.FindElement(By.Id("IndexTable")).FindElements(By.CssSelector("tbody tr")).ToList();
+        }
+
+        /// <summary>Otsib tabelist rea perenime järgi, tagastab null kui ei leia.</summary>
+        private static IWebElement? FindRowByLastName(IWebDriver driver, string lastName)
+        {
+            return GetRows(driver).FirstOrDefault(r => r.FindElement(By.Id("IndexTableStudentLastName")).Text == lastName);
+        }
+
+        /// <summary>Vajutab etteantud perenimega rea tegevusnupule (andmed/muuda/kustuta).</summary>
+        private static void ClickRowAction(IWebDriver driver, string lastName, string buttonId)
+        {
+            IWebElement? row = FindRowByLastName(driver, lastName);
+            Assert.True(row != null, $"Õpilast perenimega '{lastName}' ei leitud nimekirjast.");
+            row!.FindElement(By.Id(buttonId)).Click();
+        }
+
+        /// <summary>Asendab välja sisu uue väärtusega.</summary>
+        private static void SetField(IWebDriver driver, string fieldId, string value)
+        {
+            IWebElement field = driver.FindElement(By.Id(fieldId));
+            field.Clear();
+            field.SendKeys(value);
+        }
+
+        /// <summary>Täidab lisamisvormi, perenimeks pannakse uus Guid. Tagastab perenime.</summary>
+        private static string DataEntry_Student(IWebDriver driver, string firstName)
+        {
+            string uniqueLastName = Guid.NewGuid().ToString();
+            SetField(driver, "CU_Student_FirstName", firstName);
+            SetField(driver, "CU_Student_LastName", uniqueLastName);
+            return uniqueLastName;
+        }
+
+        /// <summary>Loob õpilase kasutajaliidese kaudu (nimekirjast alustades) ja tagastab tema unikaalse perenime.</summary>
+        private static string CreateStudentViaUi(IWebDriver driver, string firstName)
+        {
+            driver.FindElement(By.Id("IndexCreateNewStudent_BTN")).Click();
+            string lastName = DataEntry_Student(driver, firstName);
+            driver.FindElement(By.Id("CU_Create_BTN")).Click();
+            return lastName;
+        }
+
+        /// <summary>Kustutab testi ajutise õpilase (kui on veel olemas), et testid andmebaasi ei risustaks.</summary>
+        private static void CleanupStudent(IWebDriver driver, string lastName)
+        {
+            try
+            {
+                driver.Url = BaseUrl + "Students";
+                IWebElement? row = FindRowByLastName(driver, lastName);
+                if (row == null) return;
+                row.FindElement(By.Id("IndexTableStudentDelete_BTN")).Click();
+                driver.FindElement(By.Id("DeleteDelete_BTN")).Click();
+            }
+            catch (WebDriverException)
+            {
+                // koristamine ei tohi testi tulemust varjata
+            }
+        }
+    }
+}
